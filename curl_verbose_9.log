@@ -1,0 +1,25 @@
+* Host localhost:9999 was resolved.
+* IPv6: ::1
+* IPv4: 127.0.0.1
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0   0     0   0     0     0     0  --:--:-- --:--:-- --:--:--     0*   Trying [::1]:9999...
+* Established connection to localhost (::1 port 9999) from ::1 port 49718 
+* using HTTP/1.x
+> GET /api/files/download/9 HTTP/1.1
+> Host: localhost:9999
+> User-Agent: curl/8.17.0
+> Accept: */*
+> Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2IiwidXNlcm5hbWUiOiJsYXZpeCIsImV4cCI6MTc2NTk0MjUwMH0.FoiA_RhrzdQuuG2VueLoeye7V2zJW0c0V2A3ba2I03s
+> 
+* Request completely sent off
+< HTTP/1.1 200 OK
+< date: Wed, 17 Dec 2025 03:04:59 GMT
+< server: uvicorn
+< content-disposition: attachment; filename="task.txt"
+< content-length: 12
+< content-type: text/plain; charset=utf-8
+< 
+{ [12 bytes data]
+100    12 100    12   0     0    85     0  --:--:-- --:--:-- --:--:--    86
+* Connection #0 to host localhost:9999 left intact

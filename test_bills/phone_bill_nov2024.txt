@@ -1,0 +1,21 @@
+MOBILE PHONE BILL - NOVEMBER 2024
+
+Carrier: MobileLink Wireless
+Account: PHONE-54321
+Primary Line: (555) 987-6543
+
+Plan: Unlimited Talk, Text & Data
+Billing Date: Nov 15 - Dec 14, 2024
+
+CHARGES:
+- Line 1 (Primary): $65.00
+- Line 2 (Family): $45.00
+- Device Payment: $30.00
+- Taxes: $14.00
+--------------------------
+TOTAL DUE: $154.00
+
+DUE DATE: December 14, 2024
+
+Data Usage: 35 GB / Unlimited
+International Calls: $0.00

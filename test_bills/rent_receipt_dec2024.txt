@@ -1,0 +1,22 @@
+RENT RECEIPT - DECEMBER 2024
+
+Landlord: Property Management LLC
+Property: 123 Main Street, Apt 4B
+Tenant: John Doe
+
+Rent Period: December 1-31, 2024
+Monthly Rent: $1,500.00
+
+PAYMENT DETAILS:
+Amount Paid: $1,500.00
+Payment Date: November 30, 2024
+Payment Method: Bank Transfer
+Reference #: RENT-20241130-001
+
+Status: PAID IN FULL
+
+Next Payment Due: January 1, 2025
+Amount: $1,500.00
+
+Landlord Contact: (555) 456-7890
+Emergency Maintenance: (555) 456-7899

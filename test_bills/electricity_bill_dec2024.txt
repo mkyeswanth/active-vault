@@ -1,0 +1,24 @@
+ELECTRICITY BILL - DECEMBER 2024
+
+Customer: John Doe
+Account Number: ELEC-12345
+Service Address: 123 Main Street, Apt 4B
+
+Billing Period: Nov 15, 2024 - Dec 15, 2024
+Meter Reading: 1245 kWh
+
+CHARGES:
+- Energy Charge: $89.50
+- Distribution Charge: $25.00
+- Taxes: $11.45
+--------------------------
+TOTAL AMOUNT DUE: $125.95
+
+DUE DATE: January 5, 2025
+
+Payment Methods:
+- Online: www.electriccompany.com
+- Phone: 1-800-POWER-99
+- Mail: PO Box 9999, City, State 12345
+
+LATE FEE: $15.00 after due date

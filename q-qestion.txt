@@ -1,0 +1,316 @@
+xyris-brain@ArchLinux ~/A/Lavix Vault> 
+xyris-brain@ArchLinux ~/A/Lavix Vault> cd app/
+xyris-brain@ArchLinux ~/A/L/app> cp database.py database.py.bkp
+xyris-brain@ArchLinux ~/A/L/app> cd ..
+xyris-brain@ArchLinux ~/A/Lavix Vault> cat > app/database.py << 'EOF'
+                                       #!/usr/bin/env python3
+                                       """Database connection"""
+                                       import psycopg2
+                                       from psycopg2.extras import RealDictCursor
+                                       from contextlib import contextmanager
+                                       from app.config import settings
+
+                                       def get_connection():
+                                       return psycopg2.connect(
+                                           host=settings.db_host,
+                                           port=settings.db_port,
+                                           dbname=settings.db_name,
+                                           user=settings.db_user,
+                                           password=settings.db_pass,
+                                       )
+
+                                       @contextmanager
+                                       def get_db():
+                                       conn = get_connection()
+                                       try:
+                                       # Return cursor, not connection
+                                       cursor = conn.cursor(cursor_factory=RealDictCursor)
+                                       yield conn  # Still yield conn for compatibility
+                                       conn.commit()
+                                       except Exception:
+                                       conn.rollback()
+                                       raise
+                                       finally:
+                                       conn.close()
+                                       EOF
+
+                                       docker-compose restart vault-api
+                                       sleep 5
+
+                                       # Test
+                                       ./upload-with-ai-lavix.sh ~/Documents/Appointment\ Reciept.pdf
+fish: Expected a string, but found a redirection
+cat > app/database.py << 'EOF'
+                       ^
+xyris-brain@ArchLinux ~/A/Lavix Vault> bash
+[xyris-brain@ArchLinux Lavix Vault]$ cat > app/database.py << 'EOF'
+#!/usr/bin/env python3
+"""Database connection"""
+import psycopg2
+from psycopg2.extras import RealDictCursor
+from contextlib import contextmanager
+from app.config import settings
+
+def get_connection():
+    return psycopg2.connect(
+        host=settings.db_host,
+        port=settings.db_port,
+        dbname=settings.db_name,
+        user=settings.db_user,
+        password=settings.db_pass,
+    )
+
+@contextmanager
+def get_db():
+    conn = get_connection()
+    try:
+        # Return cursor, not connection
+        cursor = conn.cursor(cursor_factory=RealDictCursor)
+        yield conn  # Still yield conn for compatibility
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+EOF
+
+docker-compose restart vault-api
+sleep 5
+
+# Test
+./upload-with-ai-lavix.sh ~/Documents/Appointment\ Reciept.pdf
+[+] Restarting 1/1
+ ✔ Container vault-api  Started                                                                              0.7s 
+
+==========================================
+📤 UPLOADING TO LAVIX VAULT
+==========================================
+📄 File: Appointment Reciept.pdf
+📊 Size: 152K
+==========================================
+
+🔑 Authenticating...
+✅ Authenticated
+
+🤖 Uploading and analyzing with AI...
+(This may take a few seconds)
+
+❌ UPLOAD FAILED
+==========================================
+Error: 'psycopg2.extensions.connection' object has no attribute 'execute'
+==========================================
+[xyris-brain@ArchLinux Lavix Vault]$ docker logs vault-api
+INFO:     Will watch for changes in these directories: ['/app']
+INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+INFO:     Started reloader process [1] using WatchFiles
+INFO:     Started server process [8]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+(trapped) error reading bcrypt version
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/passlib/handlers/bcrypt.py", line 620, in _load_backend_mixin
+    version = _bcrypt.__about__.__version__
+              ^^^^^^^^^^^^^^^^^
+AttributeError: module 'bcrypt' has no attribute '__about__'
+🔑 Loaded SECRET_KEY: lavix-vault-secret-k...
+INFO:     192.168.32.1:42434 - "POST /api/auth/login HTTP/1.1" 200 OK
+Upload failed: 'psycopg2.extensions.connection' object has no attribute 'execute'
+INFO:     192.168.32.1:42450 - "POST /api/files/upload HTTP/1.1" 500 Internal Server Error
+INFO:     192.168.32.1:39490 - "POST /api/auth/login HTTP/1.1" 200 OK
+Upload failed: 'psycopg2.extensions.connection' object has no attribute 'execute'
+INFO:     192.168.32.1:39500 - "POST /api/files/upload HTTP/1.1" 500 Internal Server Error
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [8]
+INFO:     Stopping reloader process [1]
+INFO:     Will watch for changes in these directories: ['/app']
+INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+INFO:     Started reloader process [1] using WatchFiles
+INFO:     Started server process [8]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+(trapped) error reading bcrypt version
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/passlib/handlers/bcrypt.py", line 620, in _load_backend_mixin
+    version = _bcrypt.__about__.__version__
+              ^^^^^^^^^^^^^^^^^
+AttributeError: module 'bcrypt' has no attribute '__about__'
+🔑 Loaded SECRET_KEY: lavix-vault-secret-k...
+INFO:     192.168.32.1:40248 - "POST /api/auth/login HTTP/1.1" 200 OK
+Upload failed: 'psycopg2.extensions.connection' object has no attribute 'execute'
+INFO:     192.168.32.1:40254 - "POST /api/files/upload HTTP/1.1" 500 Internal Server Error
+[xyris-brain@ArchLinux Lavix Vault]$ exit
+exit
+xyris-brain@ArchLinux ~/A/Lavix Vault> docker compose down
+                                       docker compose build vault-api
+                                       docker compose up -d
+[+] Running 7/7
+ ✔ Container vault-api       Removed                                                                         0.6s 
+ ✔ Container vault-minio     Removed                                                                         0.7s 
+ ✔ Container vault-chroma    Removed                                                                         0.4s 
+ ✔ Container vault-ollama    Removed                                                                         0.3s 
+ ✔ Container vault-postgres  Removed                                                                         1.0s 
+ ✔ Container vault-redis     Removed                                                                         0.8s 
+ ✔ Network vault-network     Removed                                                                         0.4s 
+WARN[0000] Docker Compose is configured to build using Bake, but buildx isn't installed 
+[+] Building 4.5s (13/13) FINISHED                                                                 docker:default
+ => [vault-api internal] load build definition from Dockerfile                                               0.0s
+ => => transferring dockerfile: 746B                                                                         0.0s
+ => [vault-api internal] load metadata for docker.io/library/python:3.11-slim                                1.6s
+ => [vault-api internal] load .dockerignore                                                                  0.0s
+ => => transferring context: 2B                                                                              0.0s
+ => [vault-api 1/7] FROM docker.io/library/python:3.11-slim@sha256:158caf0e080e2cd74ef2879ed3c4e697792ee652  0.0s
+ => [vault-api internal] load build context                                                                  0.0s
+ => => transferring context: 5.35kB                                                                          0.0s
+ => CACHED [vault-api 2/7] RUN apt-get update && apt-get install -y     postgresql-client     libpq-dev      0.0s
+ => CACHED [vault-api 3/7] WORKDIR /app                                                                      0.0s
+ => CACHED [vault-api 4/7] COPY requirements.txt .                                                           0.0s
+ => CACHED [vault-api 5/7] RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/wh  0.0s
+ => CACHED [vault-api 6/7] RUN pip install --no-cache-dir -r requirements.txt                                0.0s
+ => [vault-api 7/7] COPY . .                                                                                 0.0s
+ => [vault-api] exporting to image                                                                           2.9s
+ => => exporting layers                                                                                      2.9s
+ => => writing image sha256:8cf6a8f2e0872874427dee1c5971880542444d1e75a15672f39cb65ad6f92aa1                 0.0s
+ => => naming to docker.io/library/lavixvault-vault-api                                                      0.0s
+ => [vault-api] resolving provenance for metadata file                                                       0.0s
+[+] Building 1/1
+ ✔ vault-api  Built                                                                                          0.0s 
+[+] Running 7/7
+ ✔ Network vault-network     Created                                                                         0.2s 
+ ✔ Container vault-chroma    Started                                                                         0.4s 
+ ✔ Container vault-ollama    Started                                                                         0.4s 
+ ✔ Container vault-minio     Healthy                                                                        30.4s 
+ ✔ Container vault-postgres  Healthy                                                                        10.4s 
+ ✔ Container vault-redis     Started                                                                         0.4s 
+ ✔ Container vault-api       Started                                                                        30.6s 
+xyris-brain@ArchLinux ~/A/Lavix Vault> curl http://localhost:9999/
+{"message":"Welcome to Lavix Vault","version":"1.0.0","docs":"/docs"}⏎                                            xyris-brain@ArchLinux ~/A/Lavix Vault> curl http://localhost:9999/health
+{"status":"healthy"}⏎                                                                                             xyris-brain@ArchLinux ~/A/Lavix Vault> ./upload-with-ai-lavix.sh ~/Documents/Appointment\ Reciept.pdf
+
+==========================================
+📤 UPLOADING TO LAVIX VAULT
+==========================================
+📄 File: Appointment Reciept.pdf
+📊 Size: 152K
+==========================================
+
+🔑 Authenticating...
+jq: parse error: Invalid numeric literal at line 1, column 10
+xyris-brain@ArchLinux ~/A/Lavix Vault [5]> ./upload-with-ai-lavix.sh c.txt 
+
+==========================================
+📤 UPLOADING TO LAVIX VAULT
+==========================================
+📄 File: c.txt
+📊 Size: 4.0K
+==========================================
+
+🔑 Authenticating...
+jq: parse error: Invalid numeric literal at line 1, column 10
+xyris-brain@ArchLinux ~/A/Lavix Vault [5]> docker logs vault-api
+INFO:     Will watch for changes in these directories: ['/app']
+INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+INFO:     Started reloader process [1] using WatchFiles
+INFO:     Started server process [8]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+🔑 Loaded SECRET_KEY: lavix-vault-secret-k...
+INFO:     192.168.32.1:38554 - "GET / HTTP/1.1" 200 OK
+INFO:     192.168.32.1:38566 - "GET /health HTTP/1.1" 200 OK
+INFO:     192.168.32.1:52418 - "POST /api/auth/login HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/uvicorn/protocols/http/httptools_impl.py", line 426, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/uvicorn/middleware/proxy_headers.py", line 84, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/fastapi/applications.py", line 1106, in __call__
+    await super().__call__(scope, receive, send)
+  File "/usr/local/lib/python3.11/site-packages/starlette/applications.py", line 122, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/usr/local/lib/python3.11/site-packages/starlette/middleware/errors.py", line 184, in __call__
+    raise exc
+  File "/usr/local/lib/python3.11/site-packages/starlette/middleware/errors.py", line 162, in __call__
+    await self.app(scope, receive, _send)
+  File "/usr/local/lib/python3.11/site-packages/starlette/middleware/cors.py", line 83, in __call__
+    await self.app(scope, receive, send)
+  File "/usr/local/lib/python3.11/site-packages/starlette/middleware/exceptions.py", line 79, in __call__
+    raise exc
+  File "/usr/local/lib/python3.11/site-packages/starlette/middleware/exceptions.py", line 68, in __call__
+    await self.app(scope, receive, sender)
+  File "/usr/local/lib/python3.11/site-packages/fastapi/middleware/asyncexitstack.py", line 20, in __call__
+    raise e
+  File "/usr/local/lib/python3.11/site-packages/fastapi/middleware/asyncexitstack.py", line 17, in __call__
+    await self.app(scope, receive, send)
+  File "/usr/local/lib/python3.11/site-packages/starlette/routing.py", line 718, in __call__
+    await route.handle(scope, receive, send)
+  File "/usr/local/lib/python3.11/site-packages/starlette/routing.py", line 276, in handle
+    await self.app(scope, receive, send)
+  File "/usr/local/lib/python3.11/site-packages/starlette/routing.py", line 66, in app
+    response = await func(request)
+               ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/fastapi/routing.py", line 274, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/fastapi/routing.py", line 191, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/app/routers/auth.py", line 42, in login
+    user = authenticate_user(credentials.username, credentials.password)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/app/auth.py", line 83, in authenticate_user
+    if not user or not verify_password(password, user['password_hash']):
+                                                 ~~~~^^^^^^^^^^^^^^^^^
+TypeError: tuple indices must be integers or slices, not str
+INFO:     192.168.32.1:60152 - "POST /api/auth/login HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/uvicorn/protocols/http/httptools_impl.py", line 426, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/uvicorn/middleware/proxy_headers.py", line 84, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/fastapi/applications.py", line 1106, in __call__
+    await super().__call__(scope, receive, send)
+  File "/usr/local/lib/python3.11/site-packages/starlette/applications.py", line 122, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/usr/local/lib/python3.11/site-packages/starlette/middleware/errors.py", line 184, in __call__
+    raise exc
+  File "/usr/local/lib/python3.11/site-packages/starlette/middleware/errors.py", line 162, in __call__
+    await self.app(scope, receive, _send)
+  File "/usr/local/lib/python3.11/site-packages/starlette/middleware/cors.py", line 83, in __call__
+    await self.app(scope, receive, send)
+  File "/usr/local/lib/python3.11/site-packages/starlette/middleware/exceptions.py", line 79, in __call__
+    raise exc
+  File "/usr/local/lib/python3.11/site-packages/starlette/middleware/exceptions.py", line 68, in __call__
+    await self.app(scope, receive, sender)
+  File "/usr/local/lib/python3.11/site-packages/fastapi/middleware/asyncexitstack.py", line 20, in __call__
+    raise e
+  File "/usr/local/lib/python3.11/site-packages/fastapi/middleware/asyncexitstack.py", line 17, in __call__
+    await self.app(scope, receive, send)
+  File "/usr/local/lib/python3.11/site-packages/starlette/routing.py", line 718, in __call__
+    await route.handle(scope, receive, send)
+  File "/usr/local/lib/python3.11/site-packages/starlette/routing.py", line 276, in handle
+    await self.app(scope, receive, send)
+  File "/usr/local/lib/python3.11/site-packages/starlette/routing.py", line 66, in app
+    response = await func(request)
+               ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/fastapi/routing.py", line 274, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/fastapi/routing.py", line 191, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/app/routers/auth.py", line 42, in login
+    user = authenticate_user(credentials.username, credentials.password)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/app/auth.py", line 83, in authenticate_user
+    if not user or not verify_password(password, user['password_hash']):
+                                                 ~~~~^^^^^^^^^^^^^^^^^
+TypeError: tuple indices must be integers or slices, not str
+xyris-brain@ArchLinux ~/A/Lavix Vault> 

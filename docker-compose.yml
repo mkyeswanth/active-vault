@@ -1,0 +1,171 @@
+
+
+services:
+  # =========================
+  # PostgreSQL
+  # =========================
+  vault-postgres:
+    image: postgres:15-alpine
+    container_name: vault-postgres
+    environment:
+      POSTGRES_DB: vault
+      POSTGRES_USER: vault
+      POSTGRES_PASSWORD: vault_secure_pass_2024
+    ports:
+      - "5433:5432"
+    volumes:
+      - vault_postgres_data:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vault"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # =========================
+  # MinIO (Encrypted storage)
+  # =========================
+  vault-minio:
+    image: minio/minio:latest
+    container_name: vault-minio
+    command: server /data --console-address ":9090"
+    ports:
+      - "9002:9000"
+      - "9090:9090"
+    environment:
+      MINIO_ROOT_USER: vaultadmin
+      MINIO_ROOT_PASSWORD: vaultadmin123
+    volumes:
+      - vault_minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+    restart: unless-stopped
+
+  # =========================
+  # Redis (sessions / queues)
+  # =========================
+  vault-redis:
+    image: redis:7-alpine
+    container_name: vault-redis
+    command: redis-server --appendonly yes
+    ports:
+      - "6380:6379"
+    volumes:
+      - vault_redis_data:/data
+    restart: unless-stopped
+
+  # =========================
+  # ChromaDB (vectors)
+  # =========================
+  vault-chroma:
+    image: chromadb/chroma:latest
+    container_name: vault-chroma
+    ports:
+      - "8001:8000"
+    volumes:
+      - vault_chroma_data:/chroma/chroma
+    environment:
+      IS_PERSISTENT: "TRUE"
+      ANONYMIZED_TELEMETRY: "FALSE"
+    restart: unless-stopped
+
+  # =========================
+  # Ollama (LLM)
+  # =========================
+  vault-ollama:
+    image: ollama/ollama:latest
+    container_name: vault-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - vault_ollama_data:/root/.ollama
+    environment:
+      OLLAMA_HOST: 0.0.0.0
+    devices:
+      - /dev/kfd
+      - /dev/dri
+    group_add:
+      - video
+    restart: unless-stopped
+
+  # =========================
+  # FastAPI Backend
+  # =========================
+  vault-api:
+    build: .
+    container_name: vault-api
+    ports:
+      - "9999:8080"
+
+    # ❌ DO NOT mount project root here
+    # ❌ DO NOT mount /app
+    volumes:
+      - vault_temp_data:/app/temp
+
+    environment:
+      # Core
+      SECRET_KEY: lavix-vault-secret-key-change-in-production-2024
+      ALGORITHM: HS256
+      ACCESS_TOKEN_EXPIRE_MINUTES: 30
+
+      # Database
+      DATABASE_URL: postgresql://vault:vault_secure_pass_2024@vault-postgres:5432/vault
+
+      # MinIO
+      MINIO_ENDPOINT: vault-minio:9000
+      MINIO_ACCESS_KEY: vaultadmin
+      MINIO_SECRET_KEY: vaultadmin123
+      MINIO_BUCKET: vault-files
+      MINIO_SECURE: "False"
+
+      # Services
+      REDIS_URL: redis://vault-redis:6379/0
+      CHROMA_HOST: vault-chroma
+      CHROMA_PORT: 8000
+      OLLAMA_BASE_URL: http://vault-ollama:11434
+      OLLAMA_MODEL: llama3.2:3b
+
+      # Encryption
+      TEMP_DIR: /app/temp
+      ENCRYPTION_SCRIPT: /app/enc/encryption.py
+      PUBLIC_KEY: /app/enc/public_4096.pem
+      PRIVATE_KEY: /app/enc/unlock/private_4096.pem
+
+      # Limits
+      MAX_FILE_SIZE: 1073741824
+
+    depends_on:
+      vault-postgres:
+        condition: service_healthy
+      vault-minio:
+        condition: service_healthy
+      vault-redis:
+        condition: service_started
+      vault-chroma:
+        condition: service_started
+      vault-ollama:
+        condition: service_started
+
+    restart: unless-stopped
+
+# =========================
+# Volumes
+# =========================
+volumes:
+  vault_postgres_data:
+  vault_minio_data:
+  vault_redis_data:
+  vault_chroma_data:
+  vault_ollama_data:
+  vault_temp_data:
+
+# =========================
+# Network
+# =========================
+networks:
+  default:
+    name: vault-network

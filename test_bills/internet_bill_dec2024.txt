@@ -1,0 +1,20 @@
+INTERNET SERVICE BILL - DECEMBER 2024
+
+Provider: FastNet Communications
+Account #: INET-99887
+Customer: John Doe
+
+Service Plan: Premium Fiber 500 Mbps
+Billing Period: Dec 1 - Dec 31, 2024
+
+CHARGES:
+- Monthly Service: $79.99
+- Equipment Rental: $10.00
+- Taxes & Fees: $7.20
+--------------------------
+TOTAL: $97.19
+
+DUE DATE: December 20, 2024
+AUTOPAY: Enabled (Credit Card ending in 4567)
+
+Questions? Call 1-888-FAST-NET

@@ -1,0 +1,41 @@
+# Core Framework
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+python-multipart==0.0.6
+
+# Database
+psycopg2-binary==2.9.9
+sqlalchemy==2.0.23
+
+# Authentication
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+bcrypt==4.1.2
+
+# Storage
+minio==7.2.0
+boto3==1.33.6
+
+# AI & ML
+ollama==0.1.7
+chromadb==0.4.18
+sentence-transformers==2.2.2
+numpy<2.0.0  # ← FIX: ChromaDB needs numpy < 2.0
+
+# Document Processing
+pdfplumber==0.10.3
+python-docx==1.1.0
+openpyxl==3.1.2
+pytesseract==0.3.10
+Pillow==10.1.0
+
+# Utilities
+python-dotenv==1.0.0
+pydantic==2.5.0
+httpx==0.25.2
+redis==5.0.1
+
+# Monitoring (optional)
+prometheus-client==0.19.0
+pydantic-settings==2.1.0
+email-validator==2.1.0

@@ -1,0 +1,20 @@
+WATER & SEWAGE BILL - DECEMBER 2024
+
+Account: WATER-67890
+Customer: John Doe
+Property: 123 Main Street, Apt 4B
+
+Billing Cycle: Nov 1 - Nov 30, 2024
+Water Usage: 3,500 gallons
+
+CHARGES:
+- Water Service: $45.00
+- Sewage Treatment: $38.00
+- Environmental Fee: $5.50
+--------------------------
+TOTAL DUE: $88.50
+
+DUE DATE: December 28, 2024
+
+Pay online at: www.citywater.gov
+Customer Service: (555) 123-4567

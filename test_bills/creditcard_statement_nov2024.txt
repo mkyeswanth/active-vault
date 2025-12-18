@@ -1,0 +1,27 @@
+CREDIT CARD STATEMENT - NOVEMBER 2024
+
+Card: Platinum Rewards Card
+Account: XXXX-XXXX-XXXX-8901
+Cardholder: John Doe
+
+Statement Period: Oct 15 - Nov 14, 2024
+Payment Due Date: December 10, 2024
+
+ACCOUNT SUMMARY:
+Previous Balance: $1,234.56
+Payments/Credits: -$1,234.56
+New Purchases: $856.42
+--------------------------
+NEW BALANCE: $856.42
+MINIMUM PAYMENT DUE: $35.00
+
+RECENT TRANSACTIONS:
+Nov 3  - Amazon.com          $123.45
+Nov 5  - Shell Gas Station   $45.00
+Nov 8  - Grocery Store       $167.89
+Nov 12 - Netflix             $15.99
+Nov 14 - Restaurant          $78.50
+
+APR: 18.99%
+Available Credit: $4,143.58
+Credit Limit: $5,000.00
